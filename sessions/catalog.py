@@ -28,6 +28,8 @@ LECTURES = [
      "summary": "interaction matrix, PBVS and IBVS, depth, stability"},
     {"id": "grasping", "number": 3, "title": "Grasping",
      "summary": "form and force closure, point-cloud registration and ICP, grasp selection"},
+    {"id": "task-priority", "number": 4, "title": "Redundant robots and task priority",
+     "summary": "self-motions, null-space projection, successive and augmented projections, stability, task activation"},
 ]
 
 _ENTRIES = [
@@ -139,6 +141,45 @@ _ENTRIES = [
      "concepts": ["local PCA", "$\\sigma_i=\\lambda_0/\\sum\\lambda$", "antipodal"],
      "slides": "51-57, 60",
      "session": "grasp_selection:GraspSelectionSession"},
+    # ---- lecture 4: redundant robots and task priority
+    {"id": "self-motions", "lecture": "task-priority", "number": 1,
+     "title": "Redundancy: self-motions and the null space",
+     "summary": "A 3-link arm reaching a point has one joint more than the task needs. The pseudoinverse "
+                "gives the minimum-norm joint velocity; the null projector turns any joint motion into a "
+                "self-motion that leaves the end-effector position where it is.",
+     "concepts": ["$J^\\#=J^T(JJ^T)^{-1}$", "$N=I_n-J^\\#J$", "$JN=0$"],
+     "slides": "3, 9, 23, 25",
+     "session": "self_motions:SelfMotionSession"},
+    {"id": "task-control", "lecture": "task-priority", "number": 2,
+     "title": "Task control and a secondary task",
+     "summary": "Closed-loop inverse kinematics on a point and on a circle: feedback and feedforward. A "
+                "secondary objective added through the null projector changes the posture, not the task.",
+     "concepts": ["$\\dot{\\tilde x}+K\\tilde x=0$", "$N\\dot q_0$", "invariance"],
+     "slides": "16, 24-25",
+     "session": "task_control:TaskControlSession"},
+    {"id": "projections", "lecture": "task-priority", "number": 3,
+     "title": "Successive and augmented projections",
+     "summary": "Three scalar tasks with constant Jacobians, so the matrix M is exact: classify the tasks, "
+                "compare the successive and the augmented projector, and see which one keeps the lower tasks "
+                "converging.",
+     "concepts": ["$N_aN_b$ vs $N_{ab}$", "$\\dot V=-\\tilde x^TM\\tilde x$", "orthogonal, independent, dependent"],
+     "slides": "26-38",
+     "session": "projections:ProjectionsSession"},
+    {"id": "planar-chain", "lecture": "task-priority", "number": 4,
+     "title": "Example: n-link planar manipulator",
+     "summary": "End-effector position, then orientation, then an intermediate point: check the "
+                "independency of the third task, and move its target to see which method protects the second.",
+     "concepts": ["$\\rho(J_c^T)+\\rho([J_a^T\\,J_b^T])$", "rank test", "invariance"],
+     "slides": "39-43",
+     "session": "planar_chain:PlanarChainSession"},
+    {"id": "joint-limits", "lecture": "task-priority", "number": 5,
+     "title": "Inequality task: a joint limit",
+     "summary": "A joint limit with the highest priority, active only near the limit. Switching it on "
+                "and off chatters; a smooth activation with regularization does not, and the redundancy "
+                "keeps the end effector on target.",
+     "concepts": ["$q_2\\le q_M$", "buffer $\\beta$", "hierarchy"],
+     "slides": "19, 21, 45-46",
+     "session": "joint_limits:JointLimitSession"},
 ]
 
 DEMOS = {entry["id"]: entry for entry in _ENTRIES}

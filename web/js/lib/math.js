@@ -10,6 +10,7 @@ export const MACROS = {
     '\\Lhp': '\\widehat{\\mathbf{L}^{+}}',
     '\\vK': '\\mathbf{K}', '\\vC': '\\mathbf{C}', '\\vH': '\\mathbf{H}', '\\vB': '\\mathbf{B}',
     '\\vA': '\\mathbf{A}', '\\vX': '\\mathbf{X}', '\\vh': '\\mathbf{h}', '\\vr': '\\mathbf{r}', '\\vp': '\\mathbf{p}',
+    '\\bq': '\\boldsymbol{q}', '\\bx': '\\boldsymbol{x}',
     '\\Null': '\\operatorname{Null}', '\\Range': '\\operatorname{Range}',
     '\\rank': '\\operatorname{rank}', '\\Sym': '\\operatorname{Sym}',
 };

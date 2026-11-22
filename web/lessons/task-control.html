@@ -1,0 +1,26 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Closed-loop task control</p>
+    <p>The task is the position of the end effector, with the error <span class="tex">\tilde\bx=\bx_d-\bx</span> (desired minus actual). The desired joint velocity combines a feedforward and a feedback term (slide 24):</p>
+    <div class="tex-block">\dot\bq_d=J^{\#}(\dot\bx_d+K\tilde\bx).</div>
+    <p>With <span class="tex">\dot\bq=\dot\bq_d</span> and <span class="tex">JJ^{\#}=I</span>, the error obeys <span class="tex">\dot{\tilde\bx}+K\tilde\bx=0</span>: with <span class="tex">K=kI</span>, every component decays as <span class="tex">e^{-kt}</span>.</p>
+    <p><b>Try:</b> <em>reach a point</em>, <span class="tex">k=2</span>. On the log scale the error is a straight line, on top of the dotted <span class="tex">e^{-kt}</span>: after <span class="tex">\ln 20/k=1.5</span> s it is 5 % of the initial one. Drag the target, change <span class="tex">k</span>.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Feedforward and feedback</p>
+    <p>On a moving reference both terms matter. <span class="tex">\dot\bx_d</span> moves the end effector with the reference; <span class="tex">K\tilde\bx</span> corrects what the integration gets wrong.</p>
+    <p><b>Try:</b> <em>track a circle</em> (radius <span class="tex">R=0.5</span>, <span class="tex">\omega=1</span> rad/s, two laps): the error stays below <span class="tex">2\cdot10^{-3}</span>. <em>No feedback</em>: the joint velocities are integrated in open loop, and the end effector drifts away from the circle, 2 cm after two laps. Switch the feedforward off and set <span class="tex">k=5</span>: the end effector lags behind, by <span class="tex">R\omega/k=0.1</span>.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">A secondary task in the null space</p>
+    <p>The arm has one joint more than the task needs. Add a joint velocity projected onto the null space of <span class="tex">J</span> (slide 25):</p>
+    <div class="tex-block">\begin{aligned}\dot\bq&amp;=J^{\#}(\dot\bx_d+K\tilde\bx)+N\dot\bq_0,\\ \dot\bq_0&amp;=-k_0(\bq-\bq_r).\end{aligned}</div>
+    <p><span class="tex">\dot\bq_0</span> is the gradient that lowers <span class="tex">H=\frac12\|\bq-\bq_r\|^2</span>: it pulls the arm toward the rest posture <span class="tex">\bq_r</span> (dashed). Since <span class="tex">JN=0</span>, it cannot change <span class="tex">\dot\bx</span>. This is the <b>invariance property</b> of slide 16: the lower-priority task does not affect the higher-priority one.</p>
+    <p><b>Try:</b> <em>+ secondary task</em>. The arm ends in a different posture, close to <span class="tex">\bq_r</span> (<span class="tex">H</span> drops from 1.50 to 0.19), while the two error curves lie on top of each other: they differ by less than <span class="tex">10^{-3}</span>, the error of the Euler step. The secondary task gets what the end effector leaves free, and nothing more: it reaches <span class="tex">\bq_r</span> only if <span class="tex">\bq_r</span> puts the end effector on target.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 4, slides 16, 24 and 25. The 3-link arm of slide 3 (links of length 1), starting from configuration A of the figure. Euler integration with <span class="tex">dt=0.02</span> s; with <span class="tex">K</span> in the loop the discrete error decays as <span class="tex">(1-k\,dt)^i</span>, slightly faster than <span class="tex">e^{-kt}</span>. The circle starts at the end effector, on the side of the target. Rest posture <span class="tex">\bq_r=(100°,-60°,-60°)</span>. Each run is computed twice, with and without <span class="tex">N\dot\bq_0</span>; the difference of the errors is of order <span class="tex">dt^2</span> per step, because <span class="tex">JN=0</span> holds at each step but the kinematics is not linear over the step. Singular values below 0.05 are damped.</p>
+</details>

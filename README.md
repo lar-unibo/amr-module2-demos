@@ -21,6 +21,11 @@ All computations run in Python, **directly in the browser**, with [Pyodide](http
 | | 02 Registration with known correspondences (centroids, cross-covariance, SVD, the correction D) | 39–44 |
 | | 03 ICP: registration without correspondences (local minima, rejection, point-to-plane) | 45–50 |
 | | 04 Grasp selection from point clouds (depth scans, normals and curvature by local PCA, antipodal grasps, pregrasp) | 51–57, 60 |
+| 4 · Redundant robots and task priority | 01 Redundancy: self-motions and the null space (pseudoinverse, null projector, singularity) | 3, 9, 23, 25 |
+| | 02 Task control and a secondary task (closed-loop inverse kinematics, feedforward and feedback, invariance) | 16, 24–25 |
+| | 03 Successive and augmented projections (three scalar tasks, task relationships, the matrix M, stability) | 26–38 |
+| | 04 Example: n-link planar manipulator (rank test of the third task, a conflicting task) | 39–43 |
+| | 05 Inequality task: a joint limit (activation with a buffer, on/off switching, regularization) | 19, 21, 45–46 |
 
 The demos of a lecture follow the order of its slides.
 
@@ -56,7 +61,8 @@ Every demo has a stable address, `demo.html?id=<demo>`. Options in the address:
 
 | Option | Effect |
 |---|---|
-| `&preset=<name>` | open the demo with a start pose or motion preset, e.g. `demo.html?id=interaction&preset=null`, `demo.html?id=ibvs&preset=rot_z_pi`, `demo.html?id=closure&preset=b` |
+| `&preset=<name>` | open the demo with a start pose or motion preset, e.g. `demo.html?id=interaction&preset=null`, `demo.html?id=ibvs&preset=rot_z_pi`, `demo.html?id=closure&preset=b`, `demo.html?id=projections&preset=unstable`, `demo.html?id=planar-chain&preset=conflict` |
+| `&mode=<name>` | joint-limit demo: the controller (`none`, `switch`, `smooth`, `regularized`), e.g. `demo.html?id=joint-limits&preset=sacrifice&mode=switch` |
 
 The **◧ Hide lesson** button of a demo hides the explanation, so the workspace takes the full width (the choice is remembered in the browser). The **⋯** menu copies the address of the current view, saves the canvases as a PNG figure, and records them as a video. The site opens in the light theme; ◐ switches to the dark one.
 
@@ -76,6 +82,8 @@ course/                 Python package (numpy only): the computations, in the no
     registration.py     closed-form registration (M = sum s~ m~^T, R* = U D V^T), nearest neighbours, PCA normals, ICP
     pointcloud.py       object made of boxes, surface sampling, simulated depth camera (ray casting, noise, dropouts)
     grasp_selection.py  2-D depth scans, normals and surface variation by local PCA, antipodal pairs, gripper collisions and cost
+    redundancy.py       planar chains, pseudoinverse and null projector, successive and augmented projections, M, task relationships
+    activation.py       activation functions, regularized pseudo-inverses and priority levels with activations (Simetti and Casalino)
 sessions/               the Python state of each demo page (runs in the browser)
     catalog.py          course, lectures, and demos, in order (edit COURSE and LECTURES here)
     runtime.py          entry points called by the page: start(demo), call(session, action)
@@ -84,9 +92,10 @@ sessions/               the Python state of each demo page (runs in the browser)
     servo_common.py     scene and start poses shared by the closed-loop demos
     pbvs.py, interaction.py, four_points.py, ibvs.py, depth.py, comparison.py, stability.py
     closure.py, registration.py, icp.py, grasp_selection.py
+    self_motions.py, task_control.py, projections.py, planar_chain.py, joint_limits.py
 web/                    static sources of the site
     index.html, demo.html, css/, lessons/<demo>.html, js/demos/<demo>.js
-    js/lib/             UI toolkit, plots, 3-D and plane views, Python worker (pyworker.js, api.js)
+    js/lib/             UI toolkit, plots, 3-D and plane views, planar arms (arm.js), Python worker (pyworker.js, api.js)
     vendor/             KaTeX (MIT) and Pyodide (MPL-2.0), stored for offline use
 tools/build_site.py     web/ + Python sources + catalog.json -> site/
 tools/fetch_pyodide.py  download a pinned Pyodide release into web/vendor/pyodide
@@ -94,7 +103,7 @@ serve.py                build and serve locally
 tests/                  checks against first principles and the claims of the slides; session and site checks
 ```
 
-How a demo runs: the page starts a web worker (`web/js/lib/pyworker.js`) that loads Pyodide and numpy, copies `course/` and `sessions/` into the browser's file system, and calls `sessions.runtime`. Each user action is a call to an `act_<name>` method of the demo's session, which returns the new state as JSON. The first visit downloads about 16 MB, which the browser then caches. On a laptop, Python is ready about 1.5 s after the page opens, and an update takes 15–40 ms.
+How a demo runs: the page starts a web worker (`web/js/lib/pyworker.js`) that loads Pyodide and numpy, copies `course/` and `sessions/` into the browser's file system, and calls `sessions.runtime`. Each user action is a call to an `act_<name>` method of the demo's session, which returns the new state as JSON. The first visit downloads about 16 MB, which the browser then caches. On a laptop, Python is ready about 1.5 s after the page opens, and an update takes 15–40 ms (the closed-loop simulations of lecture 4, 0.1–0.3 s).
 
 ## Adding a demo
 
@@ -104,7 +113,7 @@ How a demo runs: the page starts a web worker (`web/js/lib/pyworker.js`) that lo
 4. **Page**: `web/js/demos/<id>.js` exports `mount({workspace, session, state, options})`; `web/lessons/<id>.html` holds the lesson.
 5. **Tests** in `tests/test_sessions.py`; `tests/test_site.py` checks that the page files exist.
 
-Conventions: the notation and signs of each lecture's slides. Lecture 1: x = f X / Z on the image plane, u = x / rho_w + u0, extrinsics {}^C T_0, distortion D = (k1, k2, k3, p1, p2) on normalized coordinates. Lecture 2: error `e = s - s*`, control law `v_c = -lambda L^+ e`, velocities in the camera frame, linear part first. Lecture 3: twists `nu = [v; omega]` and wrenches `lambda = [f; m]` (planar: 3 components), contact frame {C_i} with x-axis the normal n_i pointing inside the object, `G = G~ H^T`, `w + G lambda = 0`; point-cloud normals from PCA point outward (towards the camera). Camera frame: x right, y down, z along the optical axis. Figures on the site are drawn by the demos, not copied from papers.
+Conventions: the notation and signs of each lecture's slides. Lecture 1: x = f X / Z on the image plane, u = x / rho_w + u0, extrinsics {}^C T_0, distortion D = (k1, k2, k3, p1, p2) on normalized coordinates. Lecture 2: error `e = s - s*`, control law `v_c = -lambda L^+ e`, velocities in the camera frame, linear part first. Lecture 3: twists `nu = [v; omega]` and wrenches `lambda = [f; m]` (planar: 3 components), contact frame {C_i} with x-axis the normal n_i pointing inside the object, `G = G~ H^T`, `w + G lambda = 0`; point-cloud normals from PCA point outward (towards the camera). Lecture 4: task error `x~ = x_d - x` (desired minus actual, the opposite sign of lecture 2), `q_dot = J^# (x_dot_d + K x~) + N q_dot_0` with `J^# = J^T (J J^T)^-1` and `N = I - J^# J`, tasks `a, b, c` in priority order, projector `N_a N_b` (successive) or `N_ab` (augmented) in front of task c; planar chains with angles relative to the previous link, x right and y up; activations `0 <= alpha <= 1` in `A = diag(alpha_i)`. Camera frame: x right, y down, z along the optical axis. Figures on the site are drawn by the demos, not copied from papers.
 
 ## Updating Pyodide
 

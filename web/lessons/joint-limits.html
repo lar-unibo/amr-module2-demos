@@ -1,0 +1,29 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">A hierarchy with an inequality on top</p>
+    <p>A 3-link arm must bring its end effector to the target: an <b>equality</b> task, <span class="tex">m=2</span>. The elbow must satisfy <span class="tex">q_2\leq q_M=1.6</span> rad: an <b>inequality</b> task (slide 19). As in the hierarchy of slide 21, the joint limit has the highest priority and the end-effector position comes after it.</p>
+    <p>The joint-limit task is <span class="tex">x=q_2</span>, with Jacobian <span class="tex">[0\ 1\ 0]</span> and reference rate <span class="tex">k(x^{*}-q_2)</span> toward <span class="tex">x^{*}=q_M-\beta</span>, inside the region where the inequality holds. It is weighted by its activation <span class="tex">\alpha(q_2)</span> (slide 45): 0 below <span class="tex">q_M-\beta</span>, 1 above <span class="tex">q_M</span>.</p>
+    <p><b>Try:</b> <em>no joint-limit task</em>: the minimum-norm motion folds the elbow to 1.92 rad, past the limit (red sector).</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">On and off</p>
+    <p><b>Try:</b> <em>on/off at q<sub>M</sub></em> (<span class="tex">\alpha</span> is 0 or 1, no buffer). With <em>redundancy helps</em>, the task switches on when the elbow touches the limit: the joint velocity jumps by about 1.8 rad/s in one step. Then the arm uses its extra joint and reaches the target with the elbow below the limit.</p>
+    <p>With <em>target sacrificed</em> the target is too close to the base: it cannot be reached with <span class="tex">q_2\leq q_M</span>. Now the task switches on, pushes the elbow back, switches off, and the end-effector task pulls it in again: the joint velocities reverse dozens of times per second (chattering), at the speed limit of the drives, and the elbow keeps crossing the limit.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">A smooth activation is not enough</p>
+    <p><b>Try:</b> <em>smooth α, plain (AJ)<sup>#</sup>A</em>. The weighted pseudo-inverse <span class="tex">(AJ)^{\#}A</span> does not depend on the weight of a row independent of the others, so any <span class="tex">\alpha&gt;0</span> counts as 1: already at <span class="tex">\alpha=0.0004</span> the elbow is held completely. The buffer has only moved the switch to <span class="tex">q_M-\beta=1.3</span>. With the elbow locked there, the target is out of reach, and the remaining joints run at the speed limit, back and forth, without getting there. Slide 46: smooth activations must come with <b>regularization</b>.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Smooth activation with regularization</p>
+    <p><b>Try:</b> <em>smooth α + regularization</em>, the pseudo-inverse of Simetti and Casalino. With <em>redundancy helps</em>, the elbow enters the buffer (1.50 rad at most) and stays inside it, below the limit (1.46 rad at the end); the end effector reaches the target. No jumps, no reversals: the extra joint takes the motion the elbow cannot make.</p>
+    <p>With <em>target sacrificed</em>, the target is given up gracefully: the arm settles with the elbow inside the buffer (1.47 rad, after a peak of 1.52) and the end effector 0.10 away from the target, with the joint-limit task still in transition. This is the answer to the question of slide 16: the joint limit is respected, the lower-priority task is sacrificed.</p>
+    <p>Change <span class="tex">\beta</span>: a wide buffer keeps the elbow further from the limit, and gives up more of the workspace; a narrow one makes the transition fast, closer to a switch.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 4, slides 16, 19, 21 and 45-46; E. Simetti, G. Casalino, J. Intell. Robot. Syst. (2016). Links of length 1, 0.8 and 0.6; start <span class="tex">\bq=(0.3,\,1.2,\,0.9)</span> rad; gains 2 for both tasks. The control runs at <span class="tex">dt=0.02</span> s; a joint velocity above 2 rad/s is scaled down, all joints together, as a real drive would saturate. The levels are solved in priority order, each in the null space left by the levels above (prioritized least squares, as in the paper: the end-effector task is inverted after the projection, <span class="tex">(JQ_1)^{\#}</span>, not before it as in Part 2). The regularized version uses the pseudo-inverse of eq. 58 of the paper, <span class="tex">X^{\#,A,Q}=(X^TAX+\eta(I-Q)^T(I-Q)+VPV^T)^{\#}X^TAA</span> with <span class="tex">\eta=10</span>, and a last level that minimizes <span class="tex">\|\dot\bq\|</span>. <span class="tex">P</span> is a decreasing cosine bell of the singular values; the paper does not give its threshold and peak, here both are 0.01.</p>
+</details>

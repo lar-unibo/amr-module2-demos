@@ -1,0 +1,32 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Redundancy is relative to the task</p>
+    <p>The arm has <span class="tex">n=3</span> joints, <span class="tex">\bq=(q_1,q_2,q_3)</span>. The task is the position of the end effector, <span class="tex">\bx=f(\bq)\in\R^2</span>: <span class="tex">m=2</span>. Since <span class="tex">n&gt;m</span>, the arm is <b>redundant</b> for this task (slide 9). Ask also for the orientation and <span class="tex">m=3=n</span>: the same arm is not redundant any more.</p>
+    <p><b>Try:</b> press <em>slide 3</em>: the arm of the figure, with the end effector at <span class="tex">(1.9,\,1.0)</span>. The faded arms all put the end effector on the same point.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Self-motions</p>
+    <p>The extra joint allows <b>self-motions</b>: joint motions that do not change the task variables. Here the task is the position: the joints move, the end-effector <b>position</b> does not, while its orientation changes. Move the slider: the arm runs along the curve of configurations that keep <span class="tex">\bx</span>, and the end effector stays put (the drift in the readouts is the integration error). Near <span class="tex">s=4.15</span> rad you reach configuration B of the figure, with the elbow on the other side.</p>
+    <p>The plot shows how much the joints move along the way: any of these configurations can be chosen to avoid an obstacle, a joint limit or a singularity, without touching the task.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">The pseudoinverse</p>
+    <p>At the velocity level, <span class="tex">\dot\bx=J(\bq)\,\dot\bq</span> with <span class="tex">J\in\R^{2\times3}</span>: many joint velocities give the same <span class="tex">\dot\bx</span>. Among them the pseudoinverse picks the one with <b>minimum norm</b> (slide 23):</p>
+    <div class="tex-block">\dot\bq=J^{\#}\dot\bx,\qquad J^{\#}=J^T(JJ^T)^{-1}.</div>
+    <p><b>Try:</b> drag the end effector. The arm follows with the minimum-norm steps <span class="tex">J^{\#}\Delta\bx</span>. Then press <em>stretched</em>: the links are almost aligned, the smallest singular value of <span class="tex">J</span> is small and <span class="tex">\|J^{\#}\|=1/\sigma_{\min}</span> is about 16. Moving the end effector along the weak direction (along the arm) takes 16 rad/s of joint speed for every m/s: close to a singularity, <span class="tex">JJ^T</span> is nearly singular.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">The null projector</p>
+    <p>The general solution adds any joint velocity projected onto the null space of <span class="tex">J</span> (slide 25):</p>
+    <div class="tex-block">\dot\bq=J^{\#}\dot\bx+N\dot\bq_0,\qquad N=I_n-J^{\#}J,\qquad JN=0.</div>
+    <p><span class="tex">N\dot\bq_0</span> is an <b>internal</b> motion: it does not change the task. The card <em>Pushing joint j</em> splits the push <span class="tex">\dot\bq_0=e_j</span> into the part that would move the end effector, <span class="tex">J^{\#}Je_j</span>, and the part that does not, <span class="tex">Ne_j</span>. The self-motion of the slider starts along <span class="tex">Ne_j</span>. Joint <span class="tex">j</span> alone would move the end effector (orange arrow); its projected push does not.</p>
+    <p><span class="tex">N</span> is symmetric and idempotent, <span class="tex">N^2=N</span>: projecting twice changes nothing. Its rank is the number of extra degrees of freedom, <span class="tex">n-\rank J</span>.</p>
+    <p><b>Try:</b> press <em>position + orientation</em>: now <span class="tex">n=m=3</span>, <span class="tex">N=0</span>, the slider is disabled and nothing is left of the push. Press <em>4 joints</em>: <span class="tex">n-m=2</span>, <span class="tex">N</span> has rank 2, and pushing different joints starts the self-motion in different directions.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 4, slides 3, 9, 23 and 25. Links of length 1 (0.75 with 4 joints), angles measured from the previous link, <span class="tex">x</span> to the right and <span class="tex">y</span> up; the orientation of the end effector is <span class="tex">q_1+\dots+q_n</span>. The self-motion is integrated from the configuration where the drag ended: the direction <span class="tex">d</span> starts along <span class="tex">Ne_j</span> and is projected again at each step, <span class="tex">d\leftarrow Nd/\|Nd\|</span>, and a correction <span class="tex">J^{\#}(\bx_0-\bx)</span> removes the drift of the integration. <span class="tex">s</span> is the length of the path in joint space. Near singular values below 0.05 the drag and the self-motion use a damped pseudoinverse; the matrices shown are the exact ones.</p>
+</details>

@@ -1,0 +1,38 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Three tasks for a planar chain</p>
+    <p>A planar chain with <span class="tex">n</span> revolute joints and three tasks, in priority order (slides 39-42):</p>
+    <ul>
+        <li><span class="tex">a</span>: the position of the end effector, <span class="tex">\bx_a\in\R^2</span>, Jacobian <span class="tex">J_a\in\R^{2\times n}</span>;</li>
+        <li><span class="tex">b</span>: its orientation, <span class="tex">x_b=\sum_i q_i</span>, <span class="tex">J_b=[1\ \cdots\ 1]</span>;</li>
+        <li><span class="tex">c</span>: the position of the end of link <span class="tex">m</span>, <span class="tex">J_c\in\R^{2\times n}</span> with its last <span class="tex">n-m</span> columns null.</li>
+    </ul>
+    <p>Both methods start from the same configuration (grey) with the same targets: red for <span class="tex">a</span> and <span class="tex">b</span> (dashed arrow), green for <span class="tex">c</span>. Drag them.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Is task c independent?</p>
+    <p>Stability of augmented projections needs <span class="tex">c</span> independent of the stacked Jacobian of <span class="tex">a</span> and <span class="tex">b</span> (slide 43):</p>
+    <div class="tex-block">\rho(J_c^T)+\rho([J_a^T\ J_b^T])=\rho([J_a^T\ J_b^T\ J_c^T]).</div>
+    <p>Away from singularities <span class="tex">\rho(J_c^T)=2</span> and <span class="tex">\rho([J_a^T\ J_b^T])=3</span>, so the test asks for rank 5. The card computes it at the start configuration. No pair of tasks is orthogonal.</p>
+    <p><b>Try:</b> <span class="tex">n=6</span>: the test holds for <span class="tex">m=2</span> and <span class="tex">m=3</span>. Press <em>m = n − 2</em>: the rank drops to 4. A single link (link <span class="tex">n-1</span>) joins point <span class="tex">c</span> to the last link, whose direction is <span class="tex">x_b</span>. Its fixed length ties the five task variables together, <span class="tex">\|\bx_a-l_n[\cos x_b,\ \sin x_b]^T-\bx_c\|=l_{n-1}</span>, so they cannot be set independently. With <span class="tex">c</span> the end of link <span class="tex">m</span> (the formula of slide 42), independency needs <span class="tex">m\leq n-3</span>, hence <span class="tex">n\geq5</span>. Slides 41 and 43 count instead the joint where point <span class="tex">c</span> sits: the end of link <span class="tex">m</span> is joint <span class="tex">m+1</span>, and the same condition reads <span class="tex">m\leq n-2</span> for the joint index. Try other values of <span class="tex">n</span>.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Compatible targets</p>
+    <p><b>Try:</b> <em>compatible targets</em> (<span class="tex">n=6</span>, <span class="tex">m=3</span>): the targets come from one configuration, so all three tasks can be met together. Task <span class="tex">a</span> converges first; both methods bring all the errors below 0.02 in 15 s. Task <span class="tex">b</span> is the slowest: the row of ones of <span class="tex">J_b</span> lies close to the rows of <span class="tex">J_a</span>, so the block <span class="tex">M_{22}=J_bN_aJ_b^{\#}K_b</span> is small. Independency guarantees convergence, not speed.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">When task c cannot be met</p>
+    <p><b>Try:</b> <em>c out of place</em>: the green target is moved by <span class="tex">(-0.3,\,-0.2)</span>. The first 3 links can still reach it, but not while <span class="tex">a</span> and <span class="tex">b</span> are met. Priority says that <span class="tex">c</span> must give way.</p>
+    <ul>
+        <li>Augmented projections: <span class="tex">a</span> and <span class="tex">b</span> reach their targets, <span class="tex">c</span> stops 0.23 away. <span class="tex">J_bN_{ab}=0</span>: task <span class="tex">c</span> cannot move <span class="tex">b</span>.</li>
+        <li>Successive projections: <span class="tex">a</span> is met, but <span class="tex">c</span> pulls the orientation away from its target, by 0.22 rad (about 13°). <span class="tex">J_bN_aN_b\neq0</span>: the invariance property is lost for task <span class="tex">b</span>.</li>
+    </ul>
+    <p>Drag the green target around: the left arm twists its last link, the right one does not.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 4, slides 39-43. Equal links, total length 2.4; <span class="tex">K_a=K_b=K_c=4</span> by default, <span class="tex">\dot\bx_d=0</span>. Euler integration with <span class="tex">dt=0.03</span> s for 15 s. The orientation error is taken in <span class="tex">(-\pi,\pi]</span>. Below a singular value of 0.02 the pseudo-inverses are damped, so that a target out of reach leaves the joint velocities bounded; targets are kept inside the reach of the links that move them. The rank test uses a tolerance of <span class="tex">10^{-6}</span> on the singular values.</p>
+</details>

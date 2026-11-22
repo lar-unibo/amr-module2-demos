@@ -1,0 +1,41 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Three tasks you can see</p>
+    <p>A robot with <span class="tex">n=3</span> joints and three scalar tasks <span class="tex">x_i=J_i\bq</span>, with constant rows <span class="tex">J_i\in\R^{1\times3}</span>, in the priority order <span class="tex">a</span>, <span class="tex">b</span>, <span class="tex">c</span>. In joint space each task is a plane, <span class="tex">J_i\bq=x_i^{*}</span>, with normal <span class="tex">J_i^T</span>; the three targets together are the point where the planes meet. The tasks are linear, so the analysis of the slides is exact here.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Two ways to project</p>
+    <p>Task <span class="tex">b</span> goes through <span class="tex">N_a</span>. For task <span class="tex">c</span> the slides give two projectors (slides 27-28):</p>
+    <div class="tex-block">\begin{aligned}&amp;\text{successive:}&amp;\bar N&amp;=N_aN_b,\\ &amp;\text{augmented:}&amp;\bar N&amp;=N_{ab}=I_n-J_{ab}^{\#}J_{ab},\end{aligned}</div>
+    <p>with the stacked (augmented) Jacobian <span class="tex">J_{ab}=\begin{bmatrix}J_a\\J_b\end{bmatrix}</span>.</p>
+    <p><span class="tex">N_{ab}</span> removes every motion that changes <span class="tex">a</span> or <span class="tex">b</span>. <span class="tex">N_aN_b</span> does not, in general: the projectors do not commute, and <span class="tex">J_bN_aN_b\neq0</span>.</p>
+    <p><b>Try:</b> <em>orthogonal</em> and <em>a ⊥ b</em>: when <span class="tex">J_a\perp J_b</span>, <span class="tex">N_aN_b=N_{ab}</span> and the two runs coincide. <em>independent</em>: the projectors differ, both runs converge, along different paths.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Orthogonal, independent, dependent</p>
+    <p>Two tasks are <b>orthogonal</b> if <span class="tex">J_aJ_b^{\#}=0</span>, <b>dependent</b> if their row spaces share a direction, <span class="tex">\rho(J_a^T)+\rho(J_b^T)&gt;\rho([J_a^T\ J_b^T])</span>, and <b>independent</b> otherwise (slide 31). The card shows the angle between the row spaces (slide 32): <span class="tex">90°</span>, <span class="tex">0°</span>, or in between. Orthogonal tasks pass the independency test too.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">The matrix M</p>
+    <p>With <span class="tex">V=\frac12\|\tilde\bx\|^2</span> and a regulation problem, <span class="tex">\dot V=-\tilde\bx^TM\tilde\bx</span> (slides 33-34), and here exactly <span class="tex">\dot{\tilde\bx}=-M\tilde\bx</span>. The first row is always <span class="tex">[K_a,\ 0,\ 0]</span>: task <span class="tex">a</span> converges as if it were alone. With augmented projections <span class="tex">M_{23}=J_bN_{ab}J_c^{\#}K_c=0</span>: <span class="tex">M</span> is lower triangular, its eigenvalues are those of the diagonal blocks, and the errors converge in cascade when every <span class="tex">M_{ii}</span> is positive, that is when <span class="tex">b</span> is independent of <span class="tex">a</span> and <span class="tex">c</span> of <span class="tex">[J_a;J_b]</span> (slides 36-38).</p>
+    <p>Triangular is not the same as positive definite: the card also shows the smallest eigenvalue of <span class="tex">\frac12(M+M^T)</span>. When it is negative, <span class="tex">V</span> can grow for a while along some directions, yet the errors still converge.</p>
+    <p><b>Try:</b> <em>unstable</em>. All the tasks are independent; <span class="tex">J_c</span> is 10° above the plane of <span class="tex">J_a</span>, <span class="tex">J_b</span>, and <span class="tex">K_c=20</span>. Successive projections: two eigenvalues of <span class="tex">M</span> have a negative real part, and <span class="tex">b</span> and <span class="tex">c</span> spiral away while <span class="tex">a</span> still converges. Augmented projections converge. Lower <span class="tex">K_c</span> to see where the successive run becomes stable again.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Orthogonality and the successive method</p>
+    <p>For successive projections the slides give a sufficient condition: an orthogonality between the tasks. With <span class="tex">J_a\perp J_b</span>, <span class="tex">N_aN_b=N_{ab}</span>: the method becomes the augmented one, so <span class="tex">M_{23}=0</span>.</p>
+    <p><b>Try:</b> <em>b ⊥ c</em>. <span class="tex">M_{33}</span> is positive, but <span class="tex">M_{23}=-0.375</span>: with <span class="tex">J_b\perp J_c</span> only, <span class="tex">M_{23}=-J_bJ_a^{\#}J_aJ_c^{\#}K_c</span>, which vanishes only if <span class="tex">a</span> is also orthogonal to <span class="tex">b</span> or to <span class="tex">c</span>. The run converges anyway: the conditions are sufficient, not necessary.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Conflicting tasks</p>
+    <p><b>Try:</b> <em>dependent</em>. <span class="tex">J_c</span> lies in the plane of <span class="tex">J_a</span>, <span class="tex">J_b</span>, and its target is shifted by 0.4: no joint configuration satisfies all three tasks. <span class="tex">M</span> has a zero eigenvalue, and some error must remain. Augmented projections keep <span class="tex">a</span> and <span class="tex">b</span> exact; <span class="tex">c</span> keeps its error of 0.4. Successive projections keep <span class="tex">a</span>, but <span class="tex">c</span> pulls <span class="tex">b</span> away from its target (error 0.13): the lower-priority task disturbs a higher one.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 4, slides 26-38. <span class="tex">J_a=[1\ 0\ 0]</span>; <span class="tex">J_b</span> in the <span class="tex">q_1q_2</span> plane at the chosen angle from <span class="tex">J_a</span>; <span class="tex">J_c</span> at an azimuth (from <span class="tex">J_a</span>) and an elevation above that plane. All rows have unit norm. The targets are those of <span class="tex">\bq^{*}=0</span>, plus the shift for <span class="tex">c</span>; the run starts at <span class="tex">\bq_0=(0.9,-0.7,0.8)</span>. Euler integration with <span class="tex">dt=0.01</span> s for 25 s, stopped when <span class="tex">\|\tilde\bx\|&gt;1000</span>. The status comes from the eigenvalues of <span class="tex">M</span>: the errors evolve as <span class="tex">\dot{\tilde\bx}=-M\tilde\bx</span> exactly.</p>
+</details>
