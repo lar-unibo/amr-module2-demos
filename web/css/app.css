@@ -579,3 +579,11 @@ table.lesson-table tr.active td { background: var(--accent-soft); color: var(--i
 .data-table tr.highlight td { background: var(--accent-soft); }
 .data-table tr.truth td { color: var(--accent-strong); font-weight: 700; }
 .table-scroll { overflow-x: auto; }
+
+/* Pseudo-code of an algorithm (lecture 5), with the lines of the last iteration highlighted. */
+.algo { margin: 0; padding: 0; list-style: none; counter-reset: line; font-size: 0.74rem; line-height: 1.45; }
+.algo li { display: grid; grid-template-columns: 1.9em 1fr; gap: 6px; padding: 1px 6px; border-radius: 5px; color: var(--ink-soft); }
+.algo li::before { counter-increment: line; content: counter(line); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.algo li.on { background: var(--accent-soft); color: var(--ink); font-weight: 650; }
+.algo li.fail { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--ink); font-weight: 650; }
+.algo-source { margin: 6px 0 0; color: var(--muted); font-size: 0.68rem; }

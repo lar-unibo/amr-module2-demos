@@ -1,0 +1,48 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Planning as optimization</p>
+    <p>Trajectory optimization has two roles (slide 40): it <b>smooths and shortens</b> a path found by another planner, or it <b>plans from scratch</b> from a trajectory that may collide. Motion planning becomes a non-convex optimization problem (slide 41): minimize <span class="tex">f(\bx)</span> subject to <span class="tex">g_i(\bx)\le0</span> and <span class="tex">h_i(\bx)=0</span>.</p>
+    <p>In the kinematic case (slide 42), the variables are the <span class="tex">K</span> waypoints <span class="tex">\bq_{1:K}</span>, with <span class="tex">\bq_1=\bq_\text{start}</span> fixed, and the cost favours short, smooth motions:</p>
+    <div class="tex-block">f(\bq_{1:K})=\sum_{k=1}^{K-1}\|\bq_{k+1}-\bq_k\|^2.</div>
+    <p>The inequality constraints keep each link <span class="tex">d_\text{safe}</span> away from each obstacle, <span class="tex">\text{sd}(\mathcal A_i,\mathcal O_j)\ge d_\text{safe}</span> (slide 48). Here sd is the <b>signed distance</b> (slide 47): the distance between the shapes, or minus the penetration depth when they overlap. The goal is either a configuration (<span class="tex">\bq_K</span> fixed) or an end-effector position, an equality constraint <span class="tex">h(\bq_K)=p(\bq_K)-p_\text{goal}=0</span> (slide 43).</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Sequential convex optimization</p>
+    <p><b>TrajOpt</b> solves the non-convex problem through a sequence of convex ones (slides 44–45). Around the current waypoints <span class="tex">x_0</span>, the collision checker returns, for each link and obstacle closer than <span class="tex">d_\text{check}</span>, the closest points <span class="tex">p_A</span> (robot) and <span class="tex">p_B</span> (obstacle) and the normal <span class="tex">\hat n</span> from A toward B. Keeping them fixed gives a linear model of the signed distance (slide 49):</p>
+    <div class="tex-block">\text{sd}(\bq)\approx\text{sd}(\bq_0)-\hat n^TJ_{p_A}(\bq_0)\,(\bq-\bq_0).</div>
+    <p>Each constraint becomes a hinge penalty <span class="tex">|d_\text{safe}-\text{sd}|^+</span> (slide 48), and the equality an absolute value: <span class="tex">\ell_1</span> penalties. The red segments in the workspace are the pairs reported by the checker. The models are valid only near <span class="tex">x_0</span>, so the convex problem is solved inside a box, the trust region:</p>
+    <div class="tex-block">\min_x\;\tilde f(x)+\mu\sum_i|\tilde g_i(x)|^++\mu\sum_i|\tilde h_i(x)|\quad\text{s.t.}\quad\|x-x_0\|_\infty\le s.</div>
+    <p>Three nested loops (slide 46):</p>
+    <ul>
+        <li><b>trust region</b>: accept the step when the true improvement is at least a fraction <span class="tex">c</span> of the improvement promised by the model, and enlarge <span class="tex">s</span>; otherwise reject it and shrink <span class="tex">s</span>;</li>
+        <li><b>convexify</b>: build the models again around the new waypoints, until nothing improves;</li>
+        <li><b>penalty</b>: if a constraint is still violated, <span class="tex">\mu\leftarrow k\mu</span> and start again.</li>
+    </ul>
+    <p><b>Try:</b> press <em>easy</em>. The straight line in joint space (dashed in the C-space) sweeps the forearm through the box. Drag the iteration slider from 0: the trajectory bends around the C-obstacle and the violation drops to zero. Each convex subproblem is a quadratic program, solved here in a few milliseconds. The plots show which steps were accepted (green) and rejected (red), and how <span class="tex">\mu</span> and <span class="tex">s</span> evolve. Press play on the second card to see the arm move.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">A local method</p>
+    <p>TrajOpt finds a <b>locally</b> optimal trajectory: the result depends on where it starts (slide 50).</p>
+    <p><b>Try:</b> press <em>local minimum</em>. From this straight line, the penalty <span class="tex">\mu</span> grows to its limit and the trajectory still collides: the optimizer is stuck in a local minimum of the penalized problem, although collision-free trajectories exist.</p>
+    <p>On a torus there are four "straight lines" between two configurations, each joint turning the short or the long way round. Press <em>multiple initializations</em>: TrajOpt runs from each and keeps the best feasible result, as TrajOpt-Multi does on slide 50. Press <em>from RRT-Connect</em>: the optimizer starts from the jagged path of the bidirectional RRT of demo 3 and smooths it, the first role of slide 40. Here that also gives the lowest cost.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Where the constraint is imposed</p>
+    <p>The constraint must hold for the whole motion, not only at the waypoints. <b>Try:</b> press <em>easy</em>, select <em>at the waypoints only</em> and lower <span class="tex">K</span> to 8. The optimizer reports a feasible trajectory, but two consecutive waypoints lie on the two sides of the box, and the readout <em>smallest sd along the motion</em> becomes negative: the arm passes through the obstacle between them. With <em>along the motion</em> (the default), each segment between waypoints is sampled, and the constraint is imposed at its configuration closest to the obstacle.</p>
+    <p><b>Try:</b> press <em>end-effector goal</em> and drag the target. Only the end-effector position is prescribed. The last waypoint is free, and the equality constraint is penalized like the others. Two arm configurations reach the target, with <span class="tex">\theta_2&gt;0</span> or <span class="tex">\theta_2&lt;0</span>. The initialization decides which one the optimizer ends in: the straight line goes to one of them. Press <em>try all straight lines</em> to compare both.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 5, slides 40–50; J. Schulman et al., RSS 2013, Algorithm 1.</p>
+    <ul>
+        <li><b>Arm and obstacles:</b> the arm of demo 1 among three obstacles out of reach of the upper arm. Waypoints are joint angles, unwrapped.</li>
+        <li><b>Linearization:</b> signed distances are exact and linearized as on slide 49, for the pairs closer than <span class="tex">d_\text{check}</span>.</li>
+        <li><b>Motion check:</b> each segment is sampled at 11 configurations, and the gradient of an interpolated configuration goes to its two waypoints with the weights <span class="tex">1-t</span> and <span class="tex">t</span>.</li>
+        <li><b>Subproblems:</b> the QPs are solved by a small interior-point method in numpy, with the slack variables eliminated.</li>
+        <li><b>Parameters</b> (choices of this demo, not of the paper): <span class="tex">\mu_0=10</span>, <span class="tex">k=10</span>, <span class="tex">\mu\le10^4</span>, <span class="tex">s_0=0.3</span> rad, <span class="tex">\tau^+=1.5</span>, <span class="tex">\tau^-=0.3</span>, <span class="tex">c=0.25</span>; constraints are satisfied when the violation is below <span class="tex">10^{-3}</span>.</li>
+        <li><b>Readouts and RRT:</b> "smallest sd along the motion" samples 24 configurations per segment. The RRT-Connect path (step 0.15 rad) is resampled to <span class="tex">K</span> equally spaced waypoints.</li>
+    </ul>
+</details>

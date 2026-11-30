@@ -1,0 +1,31 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Distance and collision detection</p>
+    <p>For a configuration <span class="tex">\bq</span> and an obstacle <span class="tex">\mathcal B</span>, <span class="tex">\text{dist}(\bq,\mathcal B)</span> is the distance between the robot and the obstacle: positive without contact, zero at contact, negative in penetration (slide 15). A <b>distance</b> routine returns this number. A <b>collision detection</b> routine only answers yes or no: is <span class="tex">\text{dist}\le0</span> for some obstacle?</p>
+    <p>The C-space of the previous demo needed one such check per cell, <span class="tex">96\times96</span> here. A planner makes thousands of them, so each one must be fast.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Unions of spheres</p>
+    <p>Approximate the robot and the obstacles with unions of spheres, discs in the plane (slide 16). The robot at <span class="tex">\bq</span> has <span class="tex">k</span> spheres per link, of radius <span class="tex">R_i</span> centred at <span class="tex">r_i(\bq)</span>. The obstacle has spheres of radius <span class="tex">B_j</span> centred at <span class="tex">b_j</span>. Then the distance is a minimum over pairs of centres:</p>
+    <div class="tex-block">\text{dist}(\bq,\mathcal B)=\min_{i,j}\;\|r_i(\bq)-b_j\|-R_i-B_j.</div>
+    <p>Here each link is cut into <span class="tex">k</span> pieces, one disc per piece. Each triangle is covered by the discs of an <span class="tex">n\times n</span> grid of cells over its bounding box. The orange segment joins the closest pair of spheres, the red one the exact closest points.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Conservative</p>
+    <p>The spheres <b>cover every point</b> of the shapes, so the sphere distance <b>never overestimates</b> the true one. If the sphere model reports a free configuration, the real robot is free. In the C-space the sphere C-obstacle contains the exact one: the orange cells are false alarms, and there are no missed cells (red), whatever <span class="tex">k</span> and <span class="tex">n</span>.</p>
+    <p><b>Try:</b> press <em>slide 16</em>. The forearm is 0.12 from triangle A, but with <span class="tex">k=3</span> the spheres report a contact. Press <em>more spheres</em>: with <span class="tex">k=8</span> the sphere distance is positive again, and still smaller than 0.12.</p>
+    <p><b>Try:</b> press <em>one sphere per link</em>. One disc covers the whole upper arm, with radius <span class="tex">r+l_1/2=0.55</span>. The C-obstacles swell to two thirds of <span class="tex">\mathcal C</span>, and the start configuration of the previous demo is rejected, although the arm is free there. A planner using this model would find no solution.</p>
+    <p>In contact or penetration, the sphere formula does not give the penetration depth: compare only the signs.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">The trade-off</p>
+    <p>More spheres approximate better and cost more (slide 16). The sphere distance rises toward the exact one as <span class="tex">k</span> grows (left plot), and the C-obstacle shrinks toward the exact one (right plot). Each check compares every robot sphere with every obstacle sphere, so the cost grows with the product of the two numbers.</p>
+    <p><b>Try:</b> move both sliders. With fine robot spheres and a coarse obstacle cover, the obstacle cover limits the result: both approximations count.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 5, slides 15 and 16. The arm and the triangles of demo 1. A link of length <span class="tex">l</span> and radius <span class="tex">r</span> (a capsule) gets <span class="tex">k</span> discs of radius <span class="tex">r+l/(2k)</span> at the middles of its <span class="tex">k</span> pieces. A triangle gets one disc per cell of an <span class="tex">n\times n</span> grid over its bounding box whose centre lies within half a diagonal of the triangle, with radius half the diagonal of a cell. Both covers contain the shapes. The exact distance is the signed distance between capsules and triangles. "Contact" means <span class="tex">|\text{dist}|\le0.005</span>. The C-space is sampled at <span class="tex">96\times96</span> cell centres, and the area curve at <span class="tex">32\times32</span>.</p>
+</details>

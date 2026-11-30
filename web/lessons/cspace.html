@@ -1,0 +1,33 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">One point per configuration</p>
+    <p>The <b>configuration space</b> <span class="tex">\mathcal C</span> collects all the configurations of the robot: each point of <span class="tex">\mathcal C</span> is exactly one configuration, and each configuration is exactly one point (slide 5). The planar 2R arm has <span class="tex">\bq=(\theta_1,\theta_2)</span>: two numbers, a point of the square on the right.</p>
+    <p>Both joints turn without limits, and <span class="tex">\theta</span> and <span class="tex">\theta+2\pi</span> are the same configuration: the right edge of the square is the left edge, the top edge is the bottom one. <span class="tex">\mathcal C</span> is a <b>torus</b>, drawn cut open.</p>
+    <p><b>Try:</b> drag the point <span class="tex">\bq</span> in the C-space (or press anywhere in it). The arm follows; it turns red when it touches an obstacle.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">C-obstacles</p>
+    <p>The obstacles split the C-space into the free space and the obstacle space (slide 13):</p>
+    <div class="tex-block">\mathcal C=\mathcal C_\text{free}\cup\mathcal C_\text{obs}.</div>
+    <p>Every cell of the C-space picture is one collision check of the whole arm (both links, drawn as capsules) against each obstacle. The grey regions are the <b>C-obstacles</b>: the configurations in which the arm penetrates triangle A, B or C.</p>
+    <p><b>Try:</b> press <em>slide 14</em>. B and C are close to the base: link 1 reaches them, whatever <span class="tex">\theta_2</span>, so their C-obstacles are vertical bands. A is reached only by link 2, in a range of both angles: an island, cut by the borders of the square. Drag B away from the base: its band breaks into an island.</p>
+    <p>A small triangle in the workspace is a large region of <span class="tex">\mathcal C</span>, and its shape is hard to guess. Planners never build <span class="tex">\mathcal C_\text{obs}</span> explicitly. They only ask a collision checker about single configurations and motions, as here.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Connected components</p>
+    <p>With <span class="tex">\mathcal C_\text{free}</span> known, planning means finding a <b>continuous path in <span class="tex">\mathcal C_\text{free}</span></b> from <span class="tex">\bq_\text{start}</span> to <span class="tex">\bq_\text{goal}</span>. The tints show the connected components of the free space. In the slide-14 scene there are three: a large one, the strip between B and C, and the pocket between their protrusions.</p>
+    <p>Start and goal are in the large component, so a collision-free path exists. The one drawn crosses the border <span class="tex">\theta_1=0</span>: on the torus, the arm turns joint 1 through <span class="tex">0°</span> rather than through the obstacles. Press play to watch the arm.</p>
+    <p><b>Try:</b> press <em>disconnected</em>. The start is in the pocket: no collision-free path exists, and no planner can find one (slide 13). Drag the start into another component and watch the path appear.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Joint limits are obstacles too</p>
+    <p><span class="tex">\mathcal C_\text{free}</span> excludes the configurations outside the joint limits (slide 5). In <span class="tex">\mathcal C</span> a joint limit is one more obstacle, a band.</p>
+    <p><b>Try:</b> press <em>joint limit</em>. Joint 1 may not point exactly along <span class="tex">x</span> (<span class="tex">15°\le\theta_1\le345°</span>). The band at <span class="tex">\theta_1=0</span> cuts the way round the torus, the large component splits in two, and start and goal are disconnected, although no obstacle moved. The limit on joint 2 removes the folded configurations around <span class="tex">\theta_2=180°</span>.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 5, slides 5, 13 and 14. Links of length 1.0 and 0.8, drawn as capsules of radius 0.05; angles from the previous link, <span class="tex">x</span> to the right and <span class="tex">y</span> up. The C-space is sampled at the centres of <span class="tex">128\times128</span> cells (<span class="tex">2.8°</span> per cell). A cell is a C-obstacle cell when the signed distance of a link to an obstacle is <span class="tex">\le 0</span>. Components connect cells with a common side, across the borders of the square too. The path is a shortest path on the grid (8 neighbours, no corner cutting), the subject of grid methods (slides 18–20). The obstacles of the slide-14 scene are drawn by the demo, not taken from the figure.</p>
+</details>

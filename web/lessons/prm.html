@@ -1,0 +1,38 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">A roadmap of the free space</p>
+    <p>The <b>probabilistic roadmap</b> (PRM) is a <b>multiple-query</b> planner (slide 31). It first builds an undirected graph that represents <span class="tex">\mathcal C_\text{free}</span>, the roadmap, without any start or goal. Then it answers every query on the same graph.</p>
+    <p>Construction (Algorithm 10.4):</p>
+    <ul>
+        <li><b>lines 1–4</b>: sample <span class="tex">N</span> configurations of <span class="tex">\mathcal C_\text{free}</span> and add them to the roadmap;</li>
+        <li><b>lines 5–12</b>: connect each node to its <span class="tex">k</span> closest neighbours, when the straight local path is collision-free and the edge is not there yet.</li>
+    </ul>
+    <p><b>Try:</b> press <em>slides 32–34</em>, then <em>1. sample the nodes</em> and <em>2. connect them</em>: 40 nodes, <span class="tex">k=3</span>. Some nodes end up with more than 3 edges: a node can be among the closest neighbours of many others (slide 33).</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Queries</p>
+    <p>A query connects <span class="tex">\bq_\text{start}</span> and <span class="tex">\bq_\text{goal}</span> to the roadmap (red segments), each to its closest node with a collision-free local path. Then a graph search, <span class="tex">A^*</span>, finds the path between them (slide 34).</p>
+    <p><b>Try:</b> drag the goal around. Each position is a new query on the <b>same</b> roadmap: only the start and the goal are connected, and the graph is searched; nothing is rebuilt. The readouts compare the time of the last query with the time it took to build the roadmap. Raise <span class="tex">N</span> toward 500: building costs more and more, while a query stays cheap. That is the point of a multiple-query planner in an unchanging environment (slide 11).</p>
+    <p>The colours are the connected components of the roadmap. A start and a goal linked to different components have no path, even when one exists in <span class="tex">\mathcal C_\text{free}</span>. Drag the goal to the top right corner, then raise <span class="tex">N</span> or <span class="tex">k</span> until the components merge.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Where to sample</p>
+    <p>How to sample <span class="tex">\mathcal C_\text{free}</span> decides what the roadmap can find (slide 35):</p>
+    <ul>
+        <li><b>uniform</b> over <span class="tex">\mathcal C</span>, discarding the configurations in collision;</li>
+        <li><b>more densely near obstacles</b>, which helps with narrow passages. Here a Gaussian pair: a uniform sample and a second one nearby. When exactly one of them is in collision, the free one is kept, so it lies close to an obstacle;</li>
+        <li><b>deterministic</b>, with a resolution that increases as the roadmap grows. Here Halton points, which fill the square ever more finely.</li>
+    </ul>
+    <p><b>Try:</b> press <em>narrow passage</em>. Two walls leave a corridor 0.5 wide and 2 long. With 100 uniform samples, few land inside it, the roadmap splits in two, and the query fails. Press <em>… near obstacles</em>: the same number of nodes gather along the walls and through the corridor, and the query succeeds. Over 20 seeds, the near-obstacle sampler solves the query 15 times, the uniform one 3 times. With <em>deterministic</em> sampling, the result does not depend on the seed: 100 nodes miss the corridor, 200 find it.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">On the arm</p>
+    <p><b>Try:</b> press <em>2R arm</em>: a roadmap of the torus of demo 1, with 150 nodes. It has as many components as the free space, or more when it is too sparse. Drag the start and the goal: each query reuses the roadmap, and the arm in the workspace plays the path.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 5, slides 31–35; Algorithm 10.4 of K. M. Lynch and F. C. Park, <i>Modern Robotics</i>. Point robot in the square <span class="tex">[0,10]^2</span>, with straight local paths checked exactly. On the arm, local paths are checked every 0.02 rad, and distances are measured on the torus. Near-obstacle sampling uses pairs at a Gaussian distance with standard deviation 0.5 (0.3 rad on the arm). A query first tries the straight path from start to goal, then links each endpoint to the first of its 10 closest nodes with a free local path. <span class="tex">A^*</span> uses the Euclidean distance to the goal node as heuristic. Times are measured in this browser. The success counts quoted above are those of 20 seeds.</p>
+</details>

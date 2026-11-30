@@ -1,0 +1,41 @@
+<section class="lesson-block">
+    <p class="lesson-kicker">Three components</p>
+    <p>A sampling-based planner never builds <span class="tex">\mathcal C_\text{free}</span>. It grows a tree or a graph of feasible motions with three components (slide 22):</p>
+    <ul>
+        <li><b>collision checking</b>: is a configuration, or a short motion, in <span class="tex">\mathcal X_\text{free}</span>?</li>
+        <li><b>neighbourhood search</b>: which node of the tree is closest to a new sample?</li>
+        <li><b>local planning</b>: a simple motion from a node toward a sample.</li>
+    </ul>
+    <p>The <b>RRT</b> (Algorithm 10.3, slide 24) grows a single tree from <span class="tex">x_\text{start}</span>. Each iteration samples <span class="tex">x_\text{samp}</span> (line 3), finds <span class="tex">x_\text{nearest}</span> (line 4), and moves a small distance <span class="tex">d</span> toward <span class="tex">x_\text{samp}</span> along a straight line (line 5). The new node <span class="tex">x_\text{new}</span> joins the tree if that motion is collision-free (lines 6–7).</p>
+    <p><b>Try:</b> press <em>obstacles</em>, then <em>1 iteration</em> a few times. The highlighted lines are the ones just executed, and the picture shows <span class="tex">x_\text{samp}</span>, <span class="tex">x_\text{nearest}</span> and <span class="tex">x_\text{new}</span>, as in the diagram of slide 27. Then press <em>Grow</em>.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Why uniform samples explore</p>
+    <p>The sampler draws <span class="tex">x_\text{samp}</span> uniformly over the whole space (slide 25). The nearest node is pulled toward it, and the nodes on the outside of the tree are the nearest to most of the space (the largest Voronoi regions). Each sample <b>pulls</b> the tree into unexplored space.</p>
+    <p><b>Try:</b> press <em>slide 25: random node</em> and then <em>Grow</em>: 2000 random motions, each from a randomly chosen node. The tree stays a dense ball around the start, about 13 % of the square. Then <em>slide 25: RRT</em>: the same number of nodes, with uniform samples, and the tree covers the whole square.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Goal bias and step</p>
+    <p>In practice the samples are <i>almost</i> uniform: with a small probability <span class="tex">x_\text{samp}=x_\text{goal}</span>, a <b>goal bias</b>. The goal set is the disc of radius <span class="tex">d</span> around the goal (dashed). The search stops when a new node lands inside it (line 8).</p>
+    <p><b>Try:</b> press <em>bug trap</em>. The start is inside a U whose mouth faces away from the goal. Over many seeds, a bias of 0.05 is the fastest. With 0.5 the tree keeps pushing against the back of the U and needs about twice as many iterations. With 0 it wanders more before it finds the goal. Use <em>New seed</em> to see the spread.</p>
+    <p>The nearest node is searched at every iteration, so it must be fast (slide 26). Here it is a vectorized Euclidean distance to all the nodes; on the torus of the arm, each joint is measured the short way round.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">Bidirectional RRT</p>
+    <p>Grow two trees, one from <span class="tex">x_\text{start}</span> and one from <span class="tex">x_\text{goal}</span>, alternately. After each extension, the other tree takes repeated steps toward the new node (slide 28). This is the RRT-Connect form. The trees often find each other much sooner than one tree finds the goal set. The goal is reached <b>exactly</b>, not within a disc.</p>
+    <p><b>Try:</b> press <em>bidirectional</em>: the scene of <em>obstacles</em>, solved in 15 iterations instead of 183. Over 20 seeds the median is 31 against 235. In the bug trap, both trees still have to pass the mouth, and the advantage nearly disappears.</p>
+</section>
+
+<section class="lesson-block">
+    <p class="lesson-kicker">The same planner on the arm</p>
+    <p><b>Try:</b> press <em>2R arm</em>. The tree now grows in the C-space of demo 1, and its edges wrap around the borders of the torus. Collision checking is now a check of the whole arm at configurations along each motion. The planner itself is unchanged: it only calls the three components.</p>
+    <p>RRTs are <b>probabilistically complete</b> (slide 23): if a path exists, the probability of finding one tends to 1 as the samples increase. The path is jagged and not short: RRT* (slides 29–30) and smoothing (slide 36) improve it.</p>
+</section>
+
+<details>
+    <summary>Slides and simulation</summary>
+    <p>Lecture 5, slides 22–28; Algorithm 10.3 of K. M. Lynch and F. C. Park, <i>Modern Robotics</i>. Point robot in the square <span class="tex">[0,10]^2</span>. Motions are straight segments, checked exactly against the polygons and discs. For the arm, motions are checked every 0.02 rad. The goal set is the disc of radius <span class="tex">d</span> around <span class="tex">x_\text{goal}</span>. Bidirectional growth uses uniform samples without goal bias. "Explored" is the share of a <span class="tex">40\times40</span> grid of points within 0.5 of a node, counted when the tree is complete. Every run has a seed, also in the address: <span class="tex">\texttt{\&amp;seed=}</span>. The iteration counts quoted above are those of the presets and of 20 seeds.</p>
+</details>

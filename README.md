@@ -26,6 +26,11 @@ All computations run in Python, **directly in the browser**, with [Pyodide](http
 | | 03 Successive and augmented projections (three scalar tasks, task relationships, the matrix M, stability) | 26–38 |
 | | 04 Example: n-link planar manipulator (rank test of the third task, a conflicting task) | 39–43 |
 | | 05 Inequality task: a joint limit (activation with a buffer, on/off switching, regularization) | 19, 21, 45–46 |
+| 5 · Motion planning | 01 Configuration space of a 2R arm (C-obstacles, components of the free space on the torus, joint limits) | 5, 13–14 |
+| | 02 Collision detection: sphere approximation (conservative distance, false alarms, the trade-off) | 15–16 |
+| | 03 RRT: rapidly-exploring random trees (sampler, nearest node, local planner, goal bias, bidirectional RRT) | 22–28 |
+| | 04 PRM: probabilistic roadmaps (k closest neighbours, multiple queries, sampling near obstacles) | 31–35 |
+| | 05 TrajOpt: sequential convex optimization (signed distance and its linearization, penalty, convexify and trust-region loops, initializations) | 40–50 |
 
 The demos of a lecture follow the order of its slides.
 
@@ -61,8 +66,9 @@ Every demo has a stable address, `demo.html?id=<demo>`. Options in the address:
 
 | Option | Effect |
 |---|---|
-| `&preset=<name>` | open the demo with a start pose or motion preset, e.g. `demo.html?id=interaction&preset=null`, `demo.html?id=ibvs&preset=rot_z_pi`, `demo.html?id=closure&preset=b`, `demo.html?id=projections&preset=unstable`, `demo.html?id=planar-chain&preset=conflict` |
+| `&preset=<name>` | open the demo with a start pose or motion preset, e.g. `demo.html?id=interaction&preset=null`, `demo.html?id=ibvs&preset=rot_z_pi`, `demo.html?id=closure&preset=b`, `demo.html?id=projections&preset=unstable`, `demo.html?id=planar-chain&preset=conflict`, `demo.html?id=rrt&preset=bidirectional`, `demo.html?id=trajopt&preset=multi` |
 | `&mode=<name>` | joint-limit demo: the controller (`none`, `switch`, `smooth`, `regularized`), e.g. `demo.html?id=joint-limits&preset=sacrifice&mode=switch` |
+| `&seed=<n>` | RRT and PRM demos: the seed of the random samples, e.g. `demo.html?id=rrt&preset=bugtrap&seed=7` (a preset alone always gives the same tree or roadmap) |
 
 The **◧ Hide lesson** button of a demo hides the explanation, so the workspace takes the full width (the choice is remembered in the browser). The **⋯** menu copies the address of the current view, saves the canvases as a PNG figure, and records them as a video. The site opens in the light theme; ◐ switches to the dark one.
 
@@ -84,6 +90,11 @@ course/                 Python package (numpy only): the computations, in the no
     grasp_selection.py  2-D depth scans, normals and surface variation by local PCA, antipodal pairs, gripper collisions and cost
     redundancy.py       planar chains, pseudoinverse and null projector, successive and augmented projections, M, task relationships
     activation.py       activation functions, regularized pseudo-inverses and priority levels with activations (Simetti and Casalino)
+    collision.py        polygons and discs, signed distance with closest points and normal, planar arm with capsule links,
+                        C-space grid, connected components on the torus, grid paths, sphere approximation
+    sampling.py         point-robot and 2R-arm spaces (collision checking, distances, local planner), RRT, bidirectional RRT, PRM, A*
+    qp.py               small dense QP solvers (primal-dual interior point), one for the structured subproblem of TrajOpt
+    trajopt.py          TrajOpt: waypoints, signed-distance constraints and penalties, penalty / convexify / trust-region loops
 sessions/               the Python state of each demo page (runs in the browser)
     catalog.py          course, lectures, and demos, in order (edit COURSE and LECTURES here)
     runtime.py          entry points called by the page: start(demo), call(session, action)
@@ -93,9 +104,12 @@ sessions/               the Python state of each demo page (runs in the browser)
     pbvs.py, interaction.py, four_points.py, ibvs.py, depth.py, comparison.py, stability.py
     closure.py, registration.py, icp.py, grasp_selection.py
     self_motions.py, task_control.py, projections.py, planar_chain.py, joint_limits.py
+    planning_common.py  scenes shared by the motion-planning demos (2R arm, obstacle sets, point-robot scenes)
+    cspace.py, collision_spheres.py, rrt.py, prm.py, trajopt.py
 web/                    static sources of the site
     index.html, demo.html, css/, lessons/<demo>.html, js/demos/<demo>.js
-    js/lib/             UI toolkit, plots, 3-D and plane views, planar arms (arm.js), Python worker (pyworker.js, api.js)
+    js/lib/             UI toolkit, plots, 3-D and plane views, planar arms (arm.js), C-space pictures and trees (cspace.js),
+                        Python worker (pyworker.js, api.js)
     vendor/             KaTeX (MIT) and Pyodide (MPL-2.0), stored for offline use
 tools/build_site.py     web/ + Python sources + catalog.json -> site/
 tools/fetch_pyodide.py  download a pinned Pyodide release into web/vendor/pyodide
@@ -103,7 +117,7 @@ serve.py                build and serve locally
 tests/                  checks against first principles and the claims of the slides; session and site checks
 ```
 
-How a demo runs: the page starts a web worker (`web/js/lib/pyworker.js`) that loads Pyodide and numpy, copies `course/` and `sessions/` into the browser's file system, and calls `sessions.runtime`. Each user action is a call to an `act_<name>` method of the demo's session, which returns the new state as JSON. The first visit downloads about 16 MB, which the browser then caches. On a laptop, Python is ready about 1.5 s after the page opens, and an update takes 15–40 ms (the closed-loop simulations of lecture 4, 0.1–0.3 s).
+How a demo runs: the page starts a web worker (`web/js/lib/pyworker.js`) that loads Pyodide and numpy, copies `course/` and `sessions/` into the browser's file system, and calls `sessions.runtime`. Each user action is a call to an `act_<name>` method of the demo's session, which returns the new state as JSON. The first visit downloads about 16 MB, which the browser then caches. On a laptop, Python is ready about 1.5 s after the page opens, and an update takes 15–40 ms (the closed-loop simulations of lecture 4, 0.1–0.3 s; a C-space picture or a TrajOpt run of lecture 5, 0.1–0.5 s, and up to 1 s for all the initializations of TrajOpt).
 
 ## Adding a demo
 
@@ -113,7 +127,7 @@ How a demo runs: the page starts a web worker (`web/js/lib/pyworker.js`) that lo
 4. **Page**: `web/js/demos/<id>.js` exports `mount({workspace, session, state, options})`; `web/lessons/<id>.html` holds the lesson.
 5. **Tests** in `tests/test_sessions.py`; `tests/test_site.py` checks that the page files exist.
 
-Conventions: the notation and signs of each lecture's slides. Lecture 1: x = f X / Z on the image plane, u = x / rho_w + u0, extrinsics {}^C T_0, distortion D = (k1, k2, k3, p1, p2) on normalized coordinates. Lecture 2: error `e = s - s*`, control law `v_c = -lambda L^+ e`, velocities in the camera frame, linear part first. Lecture 3: twists `nu = [v; omega]` and wrenches `lambda = [f; m]` (planar: 3 components), contact frame {C_i} with x-axis the normal n_i pointing inside the object, `G = G~ H^T`, `w + G lambda = 0`; point-cloud normals from PCA point outward (towards the camera). Lecture 4: task error `x~ = x_d - x` (desired minus actual, the opposite sign of lecture 2), `q_dot = J^# (x_dot_d + K x~) + N q_dot_0` with `J^# = J^T (J J^T)^-1` and `N = I - J^# J`, tasks `a, b, c` in priority order, projector `N_a N_b` (successive) or `N_ab` (augmented) in front of task c; planar chains with angles relative to the previous link, x right and y up; activations `0 <= alpha <= 1` in `A = diag(alpha_i)`. Camera frame: x right, y down, z along the optical axis. Figures on the site are drawn by the demos, not copied from papers.
+Conventions: the notation and signs of each lecture's slides. Lecture 1: x = f X / Z on the image plane, u = x / rho_w + u0, extrinsics {}^C T_0, distortion D = (k1, k2, k3, p1, p2) on normalized coordinates. Lecture 2: error `e = s - s*`, control law `v_c = -lambda L^+ e`, velocities in the camera frame, linear part first. Lecture 3: twists `nu = [v; omega]` and wrenches `lambda = [f; m]` (planar: 3 components), contact frame {C_i} with x-axis the normal n_i pointing inside the object, `G = G~ H^T`, `w + G lambda = 0`; point-cloud normals from PCA point outward (towards the camera). Lecture 4: task error `x~ = x_d - x` (desired minus actual, the opposite sign of lecture 2), `q_dot = J^# (x_dot_d + K x~) + N q_dot_0` with `J^# = J^T (J J^T)^-1` and `N = I - J^# J`, tasks `a, b, c` in priority order, projector `N_a N_b` (successive) or `N_ab` (augmented) in front of task c; planar chains with angles relative to the previous link, x right and y up; activations `0 <= alpha <= 1` in `A = diag(alpha_i)`. Lecture 5: the 2R arm has links 1.0 and 0.8 drawn as capsules of radius 0.05, angles relative to the previous link, and C-space `[0, 2 pi)^2` with wrap-around (theta_1 to the right, theta_2 up); the point robot lives in `[0, 10]^2`; signed distance `sd = distance - penetration`, with closest points `p_A` (robot) and `p_B` (obstacle) and the normal `n` from A toward B, `sd = n . (p_B - p_A)`; TrajOpt waypoints `q_1..q_K` with `q_1` fixed, cost `sum |q_{k+1} - q_k|^2`; the sampling demos are seeded. Camera frame: x right, y down, z along the optical axis. Figures on the site are drawn by the demos, not copied from papers.
 
 ## Updating Pyodide
 

@@ -30,6 +30,8 @@ LECTURES = [
      "summary": "form and force closure, point-cloud registration and ICP, grasp selection"},
     {"id": "task-priority", "number": 4, "title": "Redundant robots and task priority",
      "summary": "self-motions, null-space projection, successive and augmented projections, stability, task activation"},
+    {"id": "motion-planning", "number": 5, "title": "Motion planning",
+     "summary": "configuration space, collision detection, RRT and PRM, trajectory optimization with TrajOpt"},
 ]
 
 _ENTRIES = [
@@ -180,6 +182,44 @@ _ENTRIES = [
      "concepts": ["$q_2\\le q_M$", "buffer $\\beta$", "hierarchy"],
      "slides": "19, 21, 45-46",
      "session": "joint_limits:JointLimitSession"},
+    # ---- lecture 5: motion planning
+    {"id": "cspace", "lecture": "motion-planning", "number": 1,
+     "title": "Configuration space of a 2R arm",
+     "summary": "Each configuration of a 2R arm is a point of a torus. The obstacles become C-obstacles that split "
+                "the free space into components; joint limits are obstacles too. A path exists only inside one component.",
+     "concepts": ["$\\mathcal C=\\mathcal C_\\text{free}\\cup\\mathcal C_\\text{obs}$", "torus", "connected components"],
+     "slides": "5, 13-14",
+     "session": "cspace:CSpaceSession"},
+    {"id": "collision-spheres", "lecture": "motion-planning", "number": 2,
+     "title": "Collision detection: sphere approximation",
+     "summary": "Cover the arm and the obstacles with spheres: the distance becomes a minimum over pairs of centres. "
+                "It never overestimates the true distance, so the model is conservative; more spheres, better and slower.",
+     "concepts": ["$\\min_{ij}\\|r_i-b_j\\|-R_i-B_j$", "conservative", "false alarms"],
+     "slides": "15-16",
+     "session": "collision_spheres:SpheresSession"},
+    {"id": "rrt", "lecture": "motion-planning", "number": 3,
+     "title": "RRT: rapidly-exploring random trees",
+     "summary": "Grow a tree one sample at a time: a random sample, the nearest node, a short step toward the sample, "
+                "a collision check. Uniform samples pull the tree into free space; a goal bias, the step, and a second "
+                "tree from the goal.",
+     "concepts": ["$x_\\text{samp},x_\\text{nearest},x_\\text{new}$", "goal bias", "bidirectional"],
+     "slides": "22-28",
+     "session": "rrt:RRTSession"},
+    {"id": "prm", "lecture": "motion-planning", "number": 4,
+     "title": "PRM: probabilistic roadmaps",
+     "summary": "Sample N free configurations, connect each to its k closest neighbours, and answer every query on "
+                "the same roadmap with A*. Where to sample: uniform, near obstacles, deterministic.",
+     "concepts": ["multiple-query", "$k$ closest neighbours", "narrow passages"],
+     "slides": "31-35",
+     "session": "prm:PRMSession"},
+    {"id": "trajopt", "lecture": "motion-planning", "number": 5,
+     "title": "TrajOpt: sequential convex optimization",
+     "summary": "Optimize the waypoints of the arm: short motion, signed-distance constraints linearized and turned "
+                "into penalties, a convex subproblem in a trust region at each step. A local method: the initialization "
+                "decides the result.",
+     "concepts": ["$\\sum\\|\\bq_{k+1}-\\bq_k\\|^2$", "$\\text{sd}(\\bq_0)-\\hat n^TJ_{p_A}\\Delta\\bq$", "trust region"],
+     "slides": "40-50",
+     "session": "trajopt:TrajOptSession"},
 ]
 
 DEMOS = {entry["id"]: entry for entry in _ENTRIES}
